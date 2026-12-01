@@ -4,7 +4,7 @@ import streamlit as st
 
 from times import (
     QUANTIDADES_PERMITIDAS, TAMANHO_TIME, interpretar_jogadores,
-    sortear_times,
+    sortear_suplentes, sortear_times,
 )
 
 
@@ -13,6 +13,7 @@ def gerar_sorteio(jogadores):
     st.session_state.primeiro_jogo = random.sample(
         range(1, len(st.session_state.times) + 1), 2
     )
+    st.session_state.pop("suplentes", None)
 
 
 def enviar_lista(jogadores, origem):
@@ -64,6 +65,7 @@ if st.session_state.get("entrada") != assinatura:
     st.session_state.entrada = assinatura
     st.session_state.pop("times", None)
     st.session_state.pop("primeiro_jogo", None)
+    st.session_state.pop("suplentes", None)
     st.session_state.pop("jogadores_enviados", None)
 
 quantidade = len(jogadores)
@@ -98,4 +100,18 @@ if "times" in st.session_state:
                 f"{jogador.nome} (Goleiro)" if jogador.goleiro else jogador.nome
                 for jogador in time
             ))
+
+    if "suplentes" not in st.session_state:
+        st.session_state.suplentes = sortear_suplentes(
+            jogador for time in st.session_state.times for jogador in time
+        )
+    st.subheader("Ordem dos suplentes")
+    st.caption("Se alguém atrasar, chame pela ordem da lista.")
+    if st.session_state.suplentes:
+        st.text(" | ".join(
+            f"{posicao}. {jogador.nome}"
+            for posicao, jogador in enumerate(st.session_state.suplentes, start=1)
+        ))
+    else:
+        st.info("Nenhum jogador de linha disponível.")
     st.button("Sortear novamente", on_click=sortear_novamente)
