@@ -47,6 +47,12 @@ def pontuacao_time(time):
     return sum(jogador.pontos for jogador in time)
 
 
+def sortear_suplentes(jogadores):
+    suplentes = [jogador for jogador in jogadores if not jogador.goleiro]
+    random.shuffle(suplentes)
+    return suplentes
+
+
 def _qualidade(times):
     pontos = [pontuacao_time(time) for time in times]
     return max(pontos) - min(pontos), sum(ponto ** 2 for ponto in pontos)
@@ -129,6 +135,17 @@ def main():
         for jogador in time:
             print(f"  {jogador}")
     print("Jogo inicial",)
+
+    print("\nOrdem dos suplentes")
+    suplentes = sortear_suplentes(jogadores)
+    if suplentes:
+        print(" | ".join(
+            f"{posicao}. {jogador.nome}"
+            for posicao, jogador in enumerate(suplentes, start=1)
+        ))
+    else:
+        print("Nenhum jogador de linha disponível.")
+
 
 if __name__ == "__main__":
     main()
