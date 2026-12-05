@@ -11,7 +11,7 @@ TENTATIVAS_SORTEIO = 100
 @dataclass(frozen=True)
 class Jogador:
     nome: str
-    peso: int
+    peso: int | None = None
 
     @property
     def goleiro(self):
@@ -19,27 +19,27 @@ class Jogador:
 
     @property
     def pontos(self):
-        return 0 if self.goleiro else self.peso
+        return 0 if self.goleiro else (self.peso if self.peso is not None else 3)
 
     def __str__(self):
-        nivel = "Goleiro" if self.goleiro else f"Nível {self.peso}"
+        nivel = "Goleiro" if self.goleiro else (f"Nível {self.peso}" if self.peso is not None else "Sem nível")
         return f"{self.nome} — {nivel}"
 
 
 def interpretar_jogadores(conteudo):
-    """Lê uma linha 'Nome, peso', permitindo uma vírgula final e numeração."""
+    """Lê nomes com peso opcional, permitindo vírgula final e numeração."""
     jogadores = []
     for numero, linha in enumerate(conteudo.lstrip("\ufeff").splitlines(), start=1):
         if not linha.strip():
             continue
         campos = linha.strip().removesuffix(",").split(",")
-        if len(campos) != 2:
-            raise ValueError(f"Linha {numero}: use Nome, peso (exemplo: Ana, 4).")
+        if len(campos) not in (1, 2):
+            raise ValueError(f"Linha {numero}: use Nome ou Nome, peso (exemplo: Ana, 4).")
         nome = re.sub(r"^\d+\s*-\s*", "", campos[0].strip()).strip()
-        peso = campos[1].strip()
-        if not nome or peso not in {"1", "2", "3", "4", "5"}:
+        peso = campos[1].strip() if len(campos) == 2 else ""
+        if not nome or (peso and peso not in {"1", "2", "3", "4", "5"}):
             raise ValueError(f"Linha {numero}: informe um nome e um peso inteiro de 1 a 5.")
-        jogadores.append(Jogador(nome, int(peso)))
+        jogadores.append(Jogador(nome, int(peso) if peso else None))
     return jogadores
 
 
@@ -85,12 +85,22 @@ def sortear_times(jogadores):
     """Busca times equilibrados, mantendo cinco pessoas e goleiros distribuídos."""
     if len(jogadores) not in QUANTIDADES_PERMITIDAS:
         raise ValueError("É necessário informar 10, 15 ou 20 jogadores.")
-    if any(jogador.peso not in range(1, 6) for jogador in jogadores):
+    if any(jogador.peso is not None and jogador.peso not in range(1, 6) for jogador in jogadores):
         raise ValueError("Os pesos devem estar entre 1 e 5.")
 
     quantidade_times = len(jogadores) // TAMANHO_TIME
     goleiros = [jogador for jogador in jogadores if jogador.goleiro]
     linha = [jogador for jogador in jogadores if not jogador.goleiro]
+    if all(jogador.peso is None for jogador in linha):
+        times = [[] for _ in range(quantidade_times)]
+        random.shuffle(goleiros)
+        random.shuffle(linha)
+        for indice, goleiro in enumerate(goleiros):
+            times[indice % quantidade_times].append(goleiro)
+        for jogador in linha:
+            random.choice([time for time in times if len(time) < TAMANHO_TIME]).append(jogador)
+        random.shuffle(times)
+        return times
     melhor_resultado = None
     for _ in range(TENTATIVAS_SORTEIO):
         times = [[] for _ in range(quantidade_times)]

@@ -5,13 +5,15 @@ Cole a lista ou envie um arquivo `.txt` em UTF-8. Use uma linha por jogador:
 
 ```text
 Ana, 1
-Bruno, 5,
+Bruno
 Carlos, 3
 ```
 
-O peso 1 indica goleiro. Os pesos 2 a 5 indicam habilidade dos jogadores de
+O peso 1 indica goleiro e deve ser informado para identificá-lo. Os pesos 2 a 5 indicam habilidade dos jogadores de
 linha, sendo 5 o maior nível. A vírgula final e a numeração `1 - Nome` são
-opcionais. Linhas incompletas ou pesos inválidos impedem o sorteio e mostram
+opcionais. O nível dos jogadores de linha também é opcional: sem níveis, o
+sorteio é aleatório, mantendo a distribuição dos goleiros. Se apenas parte dos
+jogadores tiver nível, os demais contam como nível 3 no equilíbrio. Nomes ausentes ou pesos inválidos impedem o sorteio e mostram
 o número da linha a corrigir.
 
 Cada time tem cinco pessoas, incluindo goleiros. Os goleiros são distribuídos

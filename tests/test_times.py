@@ -14,10 +14,22 @@ class SorteioTests(unittest.TestCase):
         )
 
     def test_entrada_invalida_informa_linha(self):
-        for linha in ('Ana', 'Ana, 0', 'Ana, 6', 'Ana, 2.5', ', 3', 'Ana, 3, extra'):
+        for linha in ('Ana, 0', 'Ana, 6', 'Ana, 2.5', ', 3', 'Ana, 3, extra'):
             with self.subTest(linha=linha):
                 with self.assertRaisesRegex(ValueError, 'Linha 2'):
                     interpretar_jogadores('João, 1\n' + linha)
+
+    def test_niveis_opcionais_e_goleiro(self):
+        jogadores = interpretar_jogadores('Goleiro, 1\nAna\nBruno,\nCarlos, 5')
+        self.assertEqual(jogadores, [Jogador('Goleiro', 1), Jogador('Ana'), Jogador('Bruno'), Jogador('Carlos', 5)])
+        self.assertEqual([j.pontos for j in jogadores], [0, 3, 3, 5])
+
+    def test_sorteio_sem_niveis_distribui_goleiros(self):
+        jogadores = [Jogador(str(i), 1 if i < 2 else None) for i in range(10)]
+        times = sortear_times(jogadores)
+        self.assertEqual([len(time) for time in times], [5, 5])
+        self.assertEqual([sum(j.goleiro for j in time) for time in times], [1, 1])
+        self.assertEqual(Counter(j for time in times for j in time), Counter(jogadores))
 
     def test_tamanho_preservacao_e_distribuicao_dos_goleiros(self):
         rng = random.Random(42)

@@ -1,20 +1,20 @@
-Thauan,
-JP,
-Rafael ,
-Gabriel Sá ,
-Car,
-Vitor Roldão ,
-Gabriel Carmo,
-Luan Candeias,
-Vitor ,
-Diego R,
-Vinicius ,
-Yago ,
-Yuri (Irmão),
-Vitinho (Primo),
-Nathan ,
-Yago II,
-Felipe ,
-Guilherme ,
-Elias,
-Leonardo,
+Thauan, 5
+JP, 3
+Rafael ,3
+Gabriel Sá ,2
+Car, 5
+Vitor Roldão , 2 
+Gabriel Carmo, 1 
+Luan Candeias, 4
+Vitor , 3
+Diego R, 3
+Vinicius , 4
+Yago , 4
+Yuri (Irmão), 4
+Vitinho (Primo), 4
+Nathan , 2 
+Yago II, 4
+Felipe , 3
+Guilherme , 2
+Elias, 3
+Leonardo, 4

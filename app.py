@@ -31,7 +31,7 @@ def sortear_novamente():
 st.set_page_config(page_title="Sorteador de times", page_icon="⚽", layout="centered")
 st.title("⚽ Sorteador de times")
 st.write("Reúna 10, 15 ou 20 jogadores e sorteie times de cinco.")
-st.caption("Peso 1: goleiro · Níveis 2 a 5: jogadores de linha, do menor ao maior nível.")
+st.caption("Indique goleiros com , 1. O nível dos jogadores de linha é opcional: de 2 a 5.")
 
 origem = st.radio("Como deseja adicionar os jogadores?", ["Colar nomes", "Anexar TXT"])
 versao_entrada = st.session_state.get("versao_entrada", 0)
@@ -41,14 +41,14 @@ if origem == "Colar nomes":
         "Nomes dos jogadores",
         key=f"nomes_{versao_entrada}",
         height=220,
-        placeholder="Ana, 1\nBruno, 5\nCarlos, 3\n...",
-        help="Use uma linha por jogador: Nome, peso. Uma vírgula no final da linha é opcional.",
+        placeholder="Ana, 1\nBruno\nCarlos\n...",
+        help="Use uma linha por jogador: Nome ou Nome, nível. Para goleiros, use Nome, 1.",
     )
 else:
     arquivo = st.file_uploader(
         "Selecione a lista de jogadores", type=["txt"], key=f"arquivo_{versao_entrada}"
     )
-    st.caption("Arquivo UTF-8, com uma linha por jogador no formato Nome, peso.")
+    st.caption("Arquivo UTF-8, com uma linha por jogador: Nome ou Nome, nível. Para goleiros, use Nome, 1.")
     if arquivo is not None:
         try:
             conteudo = arquivo.getvalue().decode("utf-8-sig")
@@ -69,6 +69,8 @@ if st.session_state.get("entrada") != assinatura:
     st.session_state.pop("jogadores_enviados", None)
 
 quantidade = len(jogadores)
+if any(j.peso is None for j in jogadores) and any(j.peso not in (None, 1) for j in jogadores):
+    st.caption("Jogadores de linha sem nível são considerados nível 3 para equilibrar os times.")
 valido = quantidade in QUANTIDADES_PERMITIDAS
 st.caption(f"{quantidade} jogadores adicionados")
 if quantidade and not valido:
